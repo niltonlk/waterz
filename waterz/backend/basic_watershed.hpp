@@ -74,6 +74,12 @@ watershed(
                     if ( posy == m || posy >= high ) { id |= 0x10; }
                     if ( posx == m || posx >= high ) { id |= 0x20; }
                 }
+                else
+                {
+                    // Mark as border pixel (should not be segmented)
+                    // Use high_bit to mark it permanently as background
+                    id = traits::high_bit;
+                }
             }
 
 
@@ -142,6 +148,14 @@ watershed(
 
     for ( std::ptrdiff_t idx = 0; idx < size; ++idx )
     {
+        // Skip pixels that were already marked as borders (affinity=0)
+        // They already have high_bit set and should remain as background (ID=0)
+        if ( seg_raw[idx] == traits::high_bit )
+        {
+            ++counts[0];
+            continue;
+        }
+        
         if ( seg_raw[idx] == 0 )
         {
             seg_raw[idx] |= traits::high_bit;

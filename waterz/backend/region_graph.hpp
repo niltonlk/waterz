@@ -50,7 +50,10 @@ get_region_graph(
 			for (p[2] = 0; p[2] < xdim; ++p[2]) {
 
 				ID id1 = seg[p[0]][p[1]][p[2]];
-				statisticsProvider.addVoxel(id1, p[2], p[1], p[0]);
+				// Only track statistics for actual segments, not border pixels (ID=0)
+				if (id1 != 0) {
+					statisticsProvider.addVoxel(id1, p[2], p[1], p[0]);
+				}
 
 				for (int d = 0; d < 3; d++) {
 
@@ -59,7 +62,8 @@ get_region_graph(
 
 					ID id2 = seg[p[0]-(d==0)][p[1]-(d==1)][p[2]-(d==2)];
 
-					if (id1 != id2) {
+					// Skip edges involving border pixels (ID=0)
+					if (id1 != id2 && id1 != 0 && id2 != 0) {
 
 						auto mm = std::minmax(id1, id2);
 						affinities[mm.first][mm.second].push_back(aff[d][p[0]][p[1]][p[2]]);
