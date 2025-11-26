@@ -179,6 +179,14 @@ watershed(
                         std::ptrdiff_t him = me + dir[d];
                         if ( seg_raw[him] & traits::high_bit )
                         {
+                            // Check if this is a border pixel (has only high_bit, ID=0)
+                            // Border pixels should not be merged into regions
+                            if ( seg_raw[him] == traits::high_bit )
+                            {
+                                // This is a border pixel, skip it
+                                continue;
+                            }
+                            
                             counts[ seg_raw[him] & ~traits::high_bit ]
                                 += bfs.size();
 
