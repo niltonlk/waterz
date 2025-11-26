@@ -24,11 +24,12 @@ template<typename AG, typename V>
 inline
 void
 watershed(
-        const AG& aff,
-        typename AG::element low,
-        typename AG::element high,
-        V& seg,
-        counts_t<std::size_t>& counts)
+    const AG& aff,
+    typename AG::element low,
+    typename AG::element high,
+    V& seg,
+    counts_t<std::size_t>& counts,
+    typename V::element minSegmentId = 1)
 {
     typedef typename AG::element F;
     typedef typename V::element  ID;
@@ -144,7 +145,7 @@ watershed(
 
     // main watershed logic
 
-    ID next_id = 1;
+    ID next_id = minSegmentId;
 
     for ( std::ptrdiff_t idx = 0; idx < size; ++idx )
     {

@@ -45,6 +45,41 @@ affinities = ...
 thresholds = [0, 100, 200]
 
 segmentations = waterz.agglomerate(affinities, thresholds)
+
+## Parameters of `waterz.agglomerate`
+
+- affs: float32 array shaped [3, D, H, W] with affinities in z, y, x.
+- thresholds: list of thresholds to produce segmentations for.
+- gt: optional uint32 ground-truth volume [D, H, W].
+- fragments: optional uint64 fragments volume; skip initial watershed when given.
+- aff_threshold_low: float (default 0.0001). Affinities ≤ this are treated as borders in the initial watershed.
+- aff_threshold_high: float (default 0.9999).
+- return_merge_history: bool.
+- return_region_graph: bool.
+- scoring_function: string, advanced.
+- discretize_queue: int, advanced.
+- force_rebuild: bool, development.
+- min_segment_id: int (default 1). Minimum non-zero segment ID to use. Useful to ensure unique IDs across datasets or tiles. Border pixels remain 0.
+
+### Example: ensure globally unique IDs with `min_segment_id`
+
+```python
+import numpy as np
+import waterz as wz
+
+# Suppose you tile a volume and want unique segment IDs per tile
+tile_affs = np.zeros((3, 5, 5, 5), dtype=np.float32)
+# ... fill affinities ...
+
+base_id = 100  # start IDs at 100 for this tile
+seg = next(wz.agglomerate(tile_affs, [0.5], min_segment_id=base_id))
+
+assert (seg[seg > 0] >= base_id).all()
+```
+
+### Border pixels are kept as 0
+
+Pixels whose local max affinity is ≤ `aff_threshold_low` are treated as borders during the initial watershed and remain label 0. This prevents leakage across explicit voids. Set zeros in `affs` where you want borders.
 ```
 
 # Development

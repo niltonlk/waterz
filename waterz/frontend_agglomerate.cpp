@@ -15,15 +15,16 @@ int WaterzContext::_nextId = 0;
 
 WaterzState
 initialize(
-		std::size_t     width,
-		std::size_t     height,
-		std::size_t     depth,
-		const AffValue* affinity_data,
-		SegID*          segmentation_data,
-		const GtID*     ground_truth_data,
-		AffValue        affThresholdLow,
-		AffValue        affThresholdHigh,
-		bool            findFragments) {
+	std::size_t     width,
+	std::size_t     height,
+	std::size_t     depth,
+	const AffValue* affinity_data,
+	SegID*          segmentation_data,
+	const GtID*     ground_truth_data,
+	AffValue        affThresholdLow,
+	AffValue        affThresholdHigh,
+	bool            findFragments,
+	SegID           minSegmentId) {
 
 	std::size_t num_voxels = width*height*depth;
 
@@ -47,7 +48,7 @@ initialize(
 
 		std::cout << "performing initial watershed segmentation..." << std::endl;
 
-		watershed(affinities, affThresholdLow, affThresholdHigh, *segmentation, sizes);
+		watershed(affinities, affThresholdLow, affThresholdHigh, *segmentation, sizes, minSegmentId);
 
 	} else {
 

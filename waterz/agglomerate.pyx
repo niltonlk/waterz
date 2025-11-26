@@ -12,9 +12,10 @@ def agglomerate(
         aff_threshold_low=0.0001,
         aff_threshold_high=0.9999,
         return_merge_history=False,
-        return_region_graph=False):
+        return_region_graph=False,
+        min_segment_id=1):
 
-    # the C++ part assumes contiguous memory, make sure we have it (and do 
+    # the C++ part assumes contiguous memory, make sure we have it (and do nothing, if we do)
     # nothing, if we do)
     if not affs.flags['C_CONTIGUOUS']:
         print("Creating memory-contiguous affinity arrray (avoid this by passing C_CONTIGUOUS arrays)")
@@ -36,7 +37,7 @@ def agglomerate(
         segmentation = fragments
         find_fragments = False
 
-    cdef WaterzState state = __initialize(affs, segmentation, gt, aff_threshold_low, aff_threshold_high, find_fragments)
+    cdef WaterzState state = __initialize(affs, segmentation, gt, aff_threshold_low, aff_threshold_high, find_fragments, min_segment_id)
 
     thresholds.sort()
     for threshold in thresholds:
@@ -71,12 +72,13 @@ def agglomerate(
     free(state)
 
 def __initialize(
-        np.ndarray[np.float32_t, ndim=4] affs,
-        np.ndarray[uint64_t, ndim=3]     segmentation,
-        np.ndarray[uint32_t, ndim=3]     gt = None,
-        aff_threshold_low  = 0.0001,
-        aff_threshold_high = 0.9999,
-        find_fragments = True):
+    np.ndarray[np.float32_t, ndim=4] affs,
+    np.ndarray[uint64_t, ndim=3]     segmentation,
+    np.ndarray[uint32_t, ndim=3]     gt = None,
+    aff_threshold_low  = 0.0001,
+    aff_threshold_high = 0.9999,
+    find_fragments = True,
+    min_segment_id = 1):
 
     cdef float*    aff_data
     cdef uint64_t* segmentation_data
@@ -94,7 +96,8 @@ def __initialize(
         gt_data,
         aff_threshold_low,
         aff_threshold_high,
-        find_fragments)
+        find_fragments,
+        min_segment_id)
 
 cdef extern from "frontend_agglomerate.h":
 
@@ -120,15 +123,16 @@ cdef extern from "frontend_agglomerate.h":
         Metrics metrics
 
     WaterzState initialize(
-            size_t          width,
-            size_t          height,
-            size_t          depth,
-            const float*    affinity_data,
-            uint64_t*       segmentation_data,
-            const uint32_t* groundtruth_data,
-            float           affThresholdLow,
-            float           affThresholdHigh,
-            bool            findFragments);
+        size_t          width,
+        size_t          height,
+        size_t          depth,
+        const float*    affinity_data,
+        uint64_t*       segmentation_data,
+        const uint32_t* groundtruth_data,
+        float           affThresholdLow,
+        float           affThresholdHigh,
+        bool            findFragments,
+        uint64_t        minSegmentId);
 
     vector[Merge] mergeUntil(
             WaterzState& state,

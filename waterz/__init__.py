@@ -4,17 +4,18 @@ from .evaluate import evaluate
 __version__ = '0.8'
 
 def agglomerate(
-        affs,
-        thresholds,
-        gt = None,
-        fragments = None,
-        aff_threshold_low  = 0.0001,
-        aff_threshold_high = 0.9999,
-        return_merge_history = False,
-        return_region_graph = False,
-        scoring_function = 'OneMinus<MeanAffinity<RegionGraphType, ScoreValue>>',
-        discretize_queue = 0,
-        force_rebuild = False):
+    affs,
+    thresholds,
+    gt = None,
+    fragments = None,
+    aff_threshold_low  = 0.0001,
+    aff_threshold_high = 0.9999,
+    return_merge_history = False,
+    return_region_graph = False,
+    scoring_function = 'OneMinus<MeanAffinity<RegionGraphType, ScoreValue>>',
+    discretize_queue = 0,
+    force_rebuild = False,
+    min_segment_id = 1):
     '''
     Compute segmentations from an affinity graph for several thresholds.
 
@@ -126,7 +127,7 @@ def agglomerate(
             # ...
 
         # segmentation with merge history and metrics compared to gt
-        for segmentation, metrics, merge_history in agglomerate(affs, range(100,10000,100), gt, return_merge_history = True):
+    for segmentation, metrics, merge_history in agglomerate(affs, range(100,10000,100), gt, return_merge_history = True, min_segment_id=1):
             # ...
     '''
 
@@ -259,4 +260,5 @@ def agglomerate(
         aff_threshold_low,
         aff_threshold_high,
         return_merge_history,
-        return_region_graph)
+        return_region_graph,
+        min_segment_id)

@@ -142,15 +142,16 @@ private:
 };
 
 WaterzState initialize(
-		size_t          width,
-		size_t          height,
-		size_t          depth,
-		const AffValue* affinity_data,
-		SegID*          segmentation_data,
-		const GtID*     groundtruth_data = NULL,
-		AffValue        affThresholdLow  = 0.0001,
-		AffValue        affThresholdHigh = 0.9999,
-		bool            findFragments = true);
+	size_t          width,
+	size_t          height,
+	size_t          depth,
+	const AffValue* affinity_data,
+	SegID*          segmentation_data,
+	const GtID*     groundtruth_data = NULL,
+	AffValue        affThresholdLow  = 0.0001,
+	AffValue        affThresholdHigh = 0.9999,
+	bool            findFragments = true,
+	SegID           minSegmentId = 1);
 
 std::vector<Merge> mergeUntil(
 		WaterzState& state,
